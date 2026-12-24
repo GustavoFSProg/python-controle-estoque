@@ -1,0 +1,9 @@
+ 
+ python -m venv venv
+ 
+ activate VENV: 
+
+  python .venv/bin/activate
+
+ pip freeze  > requirements.txt
+

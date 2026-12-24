@@ -33,4 +33,19 @@ def criar_produto(nome, sku, descricao, preco, quantidade, localizacao):
     print("Produto Criado!")
     
     
-criar_produto("Monitor", "05", "Genius",889, 12, "estoque-1")
+def get_todos_produtos():   
+    conn = get_db_connection()    
+    produtos = conn.execute('''SELECT * FROM produtos''')
+
+    print(produtos.nome)
+
+    conn.close()
+    return produtos
+    
+    
+# criar_produto("Monitor", "05", "Genius",889, 12, "estoque-1")
+criar_produto("Teclado ABNT", "44", "Montausitea",159, 25, "estoque-1")
+
+# get_todos_produtos()
+
+# init_db()

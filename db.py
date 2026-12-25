@@ -100,13 +100,21 @@ def get_todos_produtos(busca=None, pagina=1, por_pagina=10):
 
 
 def GetALl():
-    conn = get_db_connection()
+    conexao = get_db_connection()
     
-    produto =   conn.execute(
-            'SELECT nome, sku, descricao, preco, quantidade, localizacao  FROM produtos'
-        
-        ).fetchone()[0]
-    print(produto)
+  
+    conexao.row_factory = sqlite3.Row
+    cursor = conexao.cursor()
+    cursor.execute("SELECT * FROM produtos")
+    resultado = cursor.fetchone()
+
+    if resultado:
+     nome = resultado["nome"]
+     preco = resultado["preco"]
+     descricao = resultado["descricao"]
+     qtd = resultado["quantidade"]
+    print("Nome"+": " + nome, preco,qtd,
+          "Desricao" + ": " + descricao)
     
     
 # criar_produto("Monitor", "05", "Genius",889, 12, "estoque-1")

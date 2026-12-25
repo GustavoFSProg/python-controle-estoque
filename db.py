@@ -96,6 +96,7 @@ def get_todos_produtos(busca=None, pagina=1, por_pagina=10):
         ).fetchone()[0]
 
     conn.close()
+    print(produtos, total)
     return produtos, total
 
 
@@ -124,4 +125,6 @@ def GetALl():
 
 # init_db()
 
-GetALl()
+# GetALl()
+
+get_todos_produtos()

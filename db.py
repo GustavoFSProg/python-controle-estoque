@@ -41,11 +41,79 @@ def get_todos_produtos():
 
     conn.close()
     return produtos
+
+
+def atualizar_produto(produto_id, nome, sku, descricao, preco, quantidade, localizacao):
+    conn = get_db_connection()
+    conn.execute(
+        '''UPDATE produtos
+           SET nome = ?, sku = ?, descricao = ?, preco = ?,
+               quantidade = ?, localizacao = ?
+           WHERE id = ?''',
+        (nome, sku, descricao, preco, quantidade, localizacao, produto_id)
+    )
+    conn.commit()
+    conn.close()
+    
+        
+def get_todos_produtos(busca=None, pagina=1, por_pagina=10):
+    """
+    Lista produtos com suporte a pesquisa e paginação.
+
+    Paginação funciona com LIMIT (quantos itens) e OFFSET (a partir de qual).
+    Ex.: página 2, 10 por página → LIMIT 10 OFFSET 10.
+
+    :param busca:     String de filtro (nome ou SKU); None = sem filtro
+    :param pagina:    Número da página atual (começa em 1)
+    :param por_pagina: Itens por página
+    :return: Tupla (lista_de_produtos, total_de_registros)
+    """
+    conn = get_db_connection()
+    offset = (pagina - 1) * por_pagina
+
+    if busca:
+        # O % no LIKE é o curinga do SQL: 'cam%' → começa com "cam"
+        # '%cam%' → contém "cam" em qualquer posição
+        filtro = f'%{busca}%'
+        produtos = conn.execute(
+            '''SELECT * FROM produtos
+               WHERE nome LIKE ? OR sku LIKE ?
+               ORDER BY nome ASC
+               LIMIT ? OFFSET ?''',
+            (filtro, filtro, por_pagina, offset)
+        ).fetchall()
+        total = conn.execute(
+            'SELECT COUNT(*) FROM produtos WHERE nome LIKE ? OR sku LIKE ?',
+            (filtro, filtro)
+        ).fetchone()[0]
+    else:
+        produtos = conn.execute(
+            'SELECT * FROM produtos ORDER BY nome ASC LIMIT ? OFFSET ?',
+            (por_pagina, offset)
+        ).fetchall()
+        total = conn.execute(
+            'SELECT COUNT(*) FROM produtos'
+        ).fetchone()[0]
+
+    conn.close()
+    return produtos, total
+
+
+def GetALl():
+    conn = get_db_connection()
+    
+    produto =   conn.execute(
+            'SELECT nome, sku, descricao, preco, quantidade, localizacao  FROM produtos'
+        
+        ).fetchone()[0]
+    print(produto)
     
     
 # criar_produto("Monitor", "05", "Genius",889, 12, "estoque-1")
-criar_produto("Teclado ABNT", "44", "Montausitea",159, 25, "estoque-1")
+# criar_produto("Teclado ABNT", "44", "Montausitea",159, 25, "estoque-1")
 
 # get_todos_produtos()
 
 # init_db()
+
+GetALl()
